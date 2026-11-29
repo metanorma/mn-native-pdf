@@ -283,7 +283,9 @@
 					</redirect:write>
 				</xsl:if>
 
-				<xsl:call-template name="cover-pages"/>
+				<xsl:call-template name="cover-pages">
+					<xsl:with-param name="num" select="$num"/>
+				</xsl:call-template>
 				
 				<xsl:for-each select="//mn:metanorma">
 					<xsl:variable name="lang" select="mn:bibdata/mn:language[@current = 'true']"/>
