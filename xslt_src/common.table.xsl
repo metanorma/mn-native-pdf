@@ -232,7 +232,8 @@
 		</xsl:if>
 		
 		<xsl:if test="$namespace = 'itu'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="$doctype = 'service-publication' and $lang != 'ar'">
 				<xsl:attribute name="font-family">Calibri</xsl:attribute>
 			</xsl:if>
@@ -418,7 +419,8 @@
 		<xsl:call-template name="setBordersTableArray"/>
 		
 		<xsl:if test="$namespace = 'itu'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="$doctype = 'service-publication'">
 				<xsl:attribute name="border">1pt solid rgb(211,211,211)</xsl:attribute>
 			</xsl:if>
@@ -786,7 +788,8 @@
 		</xsl:if>
 
 		<xsl:if test="$namespace = 'itu'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="$doctype = 'service-publication'">
 				<xsl:attribute name="border-bottom">1.1pt solid black</xsl:attribute>
 			</xsl:if>
@@ -1139,7 +1142,8 @@
 		<xsl:call-template name="setBordersTableArray"/>
 		
 		<xsl:if test="$namespace = 'itu'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="ancestor::mn:preface">
 				<xsl:if test="$doctype != 'service-publication'">
 					<xsl:attribute name="border">solid black 0pt</xsl:attribute>
@@ -1457,7 +1461,8 @@
 			<xsl:if test="ancestor::mn:preface">
 				<xsl:attribute name="border">solid black 0pt</xsl:attribute>
 			</xsl:if>
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="$doctype = 'service-publication'">
 				<xsl:attribute name="border">1pt solid rgb(211,211,211)</xsl:attribute>
 				<xsl:attribute name="padding-top">1mm</xsl:attribute>
@@ -1569,7 +1574,8 @@
 			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$namespace = 'itu'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="ancestor::mn:preface">
 				<xsl:if test="$doctype != 'service-publication'">
 					<xsl:attribute name="border">solid black 0pt</xsl:attribute>
@@ -1876,7 +1882,8 @@
 	
 		<xsl:variable name="table-preamble">
 			<xsl:if test="$namespace = 'itu'">
-				<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+				<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+				<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 				<xsl:if test="$doctype != 'service-publication'">
 					<fo:block space-before="18pt">&#xA0;</fo:block>
 				</xsl:if>
@@ -2993,7 +3000,8 @@
 					</xsl:for-each>
 					
 					<xsl:if test="$namespace = 'itu'">
-						<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+						<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+						<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 						<xsl:if test="$doctype = 'service-publication'">
 							<xsl:attribute name="border">none</xsl:attribute>
 							<xsl:attribute name="font-family">Arial</xsl:attribute>
@@ -3061,7 +3069,7 @@
 								</xsl:if>
 								
 								<xsl:if test="$namespace = 'itu'">
-									<xsl:variable name="doctype_ITU" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+									<xsl:variable name="doctype_ITU" select="$variables/mnx:doc[@num = $num]/doctype"/>
 									<xsl:if test="$doctype_ITU = 'service-publication'">
 										<fo:block margin-top="7pt" margin-bottom="2pt" role="SKIP"><fo:inline>____________</fo:inline></fo:block>
 									</xsl:if>
@@ -3393,7 +3401,8 @@
 		</xsl:if>
 
 		<xsl:if test="$namespace = 'itu'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="$doctype = 'service-publication'">
 				<xsl:attribute name="min-height">5mm</xsl:attribute>
 			</xsl:if>

@@ -850,7 +850,8 @@
 		</xsl:if>
 		
 		<xsl:if test="$namespace = 'itu'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			
 			<xsl:if test="$level = 1">
 				<xsl:if test="$doctype = 'resolution'">
