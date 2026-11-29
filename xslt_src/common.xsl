@@ -1344,7 +1344,6 @@
 										<xsl:value-of select="mn:title[@language = $lang and @type = 'title-part']"/>
 									</xsl:when>
 									<xsl:when test="$namespace = 'ieee'">
-										<xsl:value-of select="$title_prefix"/>
 										<xsl:value-of select="mn:title"/>
 									</xsl:when>
 									<xsl:when test="$namespace = 'iho' or $namespace = 'csa' or $namespace = 'csd' or $namespace = 'rsd' or $namespace = 'ogc' or $namespace = 'ogc-white-paper' or $namespace = 'mpfd'">
@@ -1752,7 +1751,8 @@
 	</xsl:template>
 
 	<xsl:template name="getDoctypeTitle">
-		<xsl:variable name="doctype_i18n" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[@language = $lang])"/>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:variable name="doctype_i18n" select="normalize-space($contextNode/mn:ext/mn:doctype[@language = $lang])"/>
 		<xsl:value-of select="$doctype_i18n"/>
 		<xsl:if test="$doctype_i18n = ''">
 			<xsl:variable name="doctype"><xsl:call-template name="getDoctype"/></xsl:variable>
