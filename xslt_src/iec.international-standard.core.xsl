@@ -282,8 +282,6 @@
 						<xsl:copy-of select="$contents"/>
 					</redirect:write>
 				</xsl:if>
-
-				<xsl:call-template name="cover-pages"/>
 				
 				<xsl:for-each select="//mn:metanorma">
 					<xsl:variable name="lang" select="mn:bibdata/mn:language[@current = 'true']"/>
@@ -308,6 +306,10 @@
 						<!-- <xsl:variable name="docid">
 							<xsl:call-template name="getDocumentId"/>
 						</xsl:variable> -->
+						
+						<xsl:call-template name="cover-pages">
+							<xsl:with-param name="num" select="$num"/>
+						</xsl:call-template>
 						
 						<xsl:variable name="updated_xml_with_pages">
 							<xsl:call-template name="processPrefaceAndMainSectionsDefault_items"/>
@@ -346,6 +348,7 @@
 	</xsl:template> 
 
 	<xsl:template name="cover-page">
+		<xsl:param name="num"/>
 		<xsl:choose>
 			<xsl:when test="(//mn:metanorma)[1]/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image and 
 							normalize-space((//mn:metanorma)[1]/mn:metanorma-extension/mn:presentation-metadata/mn:full-coverpage-replacement) = 'true'">
@@ -373,7 +376,6 @@
 			
 				<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
 			
-				<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
 				<xsl:variable name="stage_published" select="$variables/mnx:doc[@num = $num]/stage_published"/>
 				<xsl:variable name="stage-abbreviation" select="$variables/mnx:doc[@num = $num]/stage-abbreviation"/>
 				<xsl:variable name="stage-fullname-uppercased" select="$variables/mnx:doc[@num = $num]/stage-fullname-uppercased"/>

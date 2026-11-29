@@ -452,7 +452,7 @@
 	</xsl:template>
 	
 	<xsl:template name="cover-page">
-		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:param name="num"/>
 		
 		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
 		<xsl:variable name="title-en"><xsl:apply-templates select="$contextNode/mn:title[@language = 'en']/node()"/></xsl:variable>
