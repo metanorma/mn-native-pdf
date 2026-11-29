@@ -328,10 +328,12 @@
 						
 						</xsl:for-each>
 						
+						<xsl:call-template name="back-page">
+							<xsl:with-param name="num" select="$num"/>
+						</xsl:call-template>
+						
 					</xsl:for-each>				
 				</xsl:for-each>
-				
-				<xsl:call-template name="back-page"/>
 				
 				<!-- namespace document doesn't equal to xslt namespace -->
 				<xsl:if test="not(//mn:metanorma)">
@@ -2112,7 +2114,7 @@ les coordonnées ci-après ou contactez le Comité national de l'IEC de votre pa
 	</xsl:template>
 	
 	<xsl:template name="back-page">
-		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:param name="num"/>
 		<xsl:variable name="stage_published" select="$variables/mnx:doc[@num = $num]/stage_published"/>
 		<xsl:if test="$stage_published = 'true'">
 			<fo:page-sequence master-reference="blank-page">
