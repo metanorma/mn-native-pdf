@@ -1429,7 +1429,7 @@
 	<!-- ============================= -->
 
 	<!-- element with title -->
-	<xsl:template match="*[mn:title or mn:fmt-title][not(@type = 'toc')]" mode="contents">
+	<xsl:template match="*[mn:title or mn:fmt-title][not(@type = 'toc')]" mode="contents" name="title_contents">
 		<xsl:variable name="level">
 			<xsl:call-template name="getLevel">
 				<xsl:with-param name="depth" select="mn:fmt-title/@depth | mn:title/@depth"/>
