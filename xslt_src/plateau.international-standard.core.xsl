@@ -314,7 +314,9 @@
 						<xsl:with-param name="num" select="$num"/>
 					</xsl:call-template>
 					
-					<xsl:call-template name="inner-cover-page"/>
+					<xsl:call-template name="inner-cover-pages">
+						<xsl:with-param name="num" select="$num"/>
+					</xsl:call-template>
 										
 					<!-- ========================== -->
 					<!-- Preface and contents pages -->
@@ -860,7 +862,7 @@
 	<!-- ============================= -->
 	
 	<!-- element with title -->
-	<xsl:template match="*[mn:title or mn:fmt-title]" mode="contents">
+	<xsl:template match="*[mn:title or mn:fmt-title]" mode="contents" name="title_contents">
 	
 		<xsl:variable name="level">
 			<xsl:call-template name="getLevel">
