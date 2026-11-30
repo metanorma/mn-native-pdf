@@ -451,7 +451,7 @@
 			
 			<xsl:call-template name="cover-pages"/>
 			
-			<xsl:call-template name="inner-cover-page"/>
+			<xsl:call-template name="inner-cover-pages"/>
 			
 			<xsl:choose>
 				<xsl:when test="$root-element = 'metanorma-collection'">

@@ -270,7 +270,9 @@
 						<xsl:with-param name="num" select="$num"/>
 					</xsl:call-template>
 			
-					<xsl:call-template name="inner-cover-page"/>
+					<xsl:call-template name="inner-cover-pages">
+						<xsl:with-param name="num" select="$num"/>
+					</xsl:call-template>
 				
 					<!-- ToC and boilerplate pages -->
 					<xsl:variable name="toc_and_boilerplate">

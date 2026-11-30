@@ -19,6 +19,13 @@
 		</xsl:call-template>
 	</xsl:template>
 
+	<xsl:template name="inner-cover-pages">
+		<xsl:param name="num"/>
+		<xsl:call-template name="inner-cover-page">
+			<xsl:with-param name="num" select="$num"/>
+		</xsl:call-template>
+	</xsl:template>
+
 	<!-- insert cover page image -->
 	<!-- background cover image -->
 	<xsl:template name="insertBackgroundPageImage">

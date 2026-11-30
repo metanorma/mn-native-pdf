@@ -462,7 +462,9 @@
 							<xsl:with-param name="num" select="$num"/>
 						</xsl:call-template>
 						
-						<xsl:call-template name="inner-cover-page"/>
+						<xsl:call-template name="inner-cover-pages">
+							<xsl:with-param name="num" select="$num"/>
+						</xsl:call-template>
 						
 						<xsl:variable name="color_design_light">
 							<xsl:call-template name="getVariable"><xsl:with-param name="variable">color_design_light</xsl:with-param></xsl:call-template>

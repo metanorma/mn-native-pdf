@@ -219,7 +219,9 @@
 							<xsl:with-param name="num" select="$num"/>
 						</xsl:call-template>
 					
-						<xsl:call-template name="inner-cover-page"/>
+						<xsl:call-template name="inner-cover-pages">
+							<xsl:with-param name="num" select="$num"/>
+						</xsl:call-template>
 				
 						<xsl:variable name="updated_xml_with_pages">
 							<xsl:call-template name="processPrefaceAndMainSectionsOGC_items"/>

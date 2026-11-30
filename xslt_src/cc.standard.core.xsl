@@ -265,7 +265,7 @@
 				
 					<xsl:for-each select="xalan:nodeset($updated_xml_with_pages)"> <!-- set context to preface/sections -->
 					
-						<xsl:call-template name="inner-cover-page">
+						<xsl:call-template name="inner-cover-pages">
 							<xsl:with-param name="num" select="$num"/>
 						</xsl:call-template>
 						

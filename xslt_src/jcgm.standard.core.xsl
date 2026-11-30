@@ -289,7 +289,7 @@
 			
 			<xsl:call-template name="cover-pages"/>
 			
-			<xsl:call-template name="inner-cover-page"/>
+			<xsl:call-template name="inner-cover-pages"/>
 			
 			<xsl:variable name="updated_xml">
 				<xsl:call-template name="updateXML"/>
