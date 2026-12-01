@@ -1328,6 +1328,11 @@
 	
 	<xsl:template match="mn:logo[@type = 'desc' or @type = 'mark' or @type = 'sign']">
 		<fo:instream-foreign-object content-width="25.9mm" fox:alt-text="Image Logo IHO" fox:placement="Block">
+			<xsl:for-each select="mn:image"><!-- set context -->
+				<xsl:call-template name="addAltText">
+					<xsl:with-param name="name">Image Logo IHO</xsl:with-param>
+				</xsl:call-template>
+			</xsl:for-each>
 			<xsl:if test="@type = 'desc'"><xsl:attribute name="content-width">25.8mm</xsl:attribute></xsl:if>
 			<xsl:copy-of select="mn:image/*[local-name() = 'svg']"/>
 			<xsl:if test="not(mn:image/*[local-name() = 'svg'])">
