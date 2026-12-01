@@ -1960,7 +1960,10 @@
 		<xsl:for-each select="$logo/mn:image"><!-- set context -->
 			<xsl:choose>
 				<xsl:when test="@mimetype = 'image/svg+xml'">
-					<fo:instream-foreign-object content-width="39mm" fox:alt-text="Image Logo" fox:placement="Block">
+					<fo:instream-foreign-object content-width="39mm" fox:placement="Block">
+						<xsl:call-template name="addAltText">
+							<xsl:with-param name="name">Image Logo</xsl:with-param>
+						</xsl:call-template>
 						<xsl:call-template name="getSVG"/>
 					</fo:instream-foreign-object>
 				</xsl:when>
@@ -1985,7 +1988,10 @@
 			<xsl:choose>
 				<xsl:when test="@mimetype = 'image/svg+xml'">
 					<fo:block text-align="right"  margin-right="-1mm" margin-top="-1mm" margin-bottom="6mm">
-						<fo:instream-foreign-object content-width="29mm" fox:alt-text="Image Logo" fox:placement="Block">
+						<fo:instream-foreign-object content-width="29mm" fox:placement="Block">
+							<xsl:call-template name="addAltText">
+								<xsl:with-param name="name">Image Logo</xsl:with-param>
+							</xsl:call-template>
 							<xsl:call-template name="getSVG"/>
 						</fo:instream-foreign-object>
 					</fo:block>
