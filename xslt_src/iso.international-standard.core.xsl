@@ -2416,6 +2416,14 @@
 											</fo:block>
 										</fo:table-cell>
 										<fo:table-cell number-columns-spanned="2" padding-left="6mm" display-align="after" padding-bottom="-1mm">
+											<xsl:if test="normalize-space($contextNode/mn:ext/mn:horizontal) = 'true'">
+												<fo:block font-size="10pt" space-after="1mm">
+													<xsl:if test="$stage_published = 'true' and $substage != 0">
+														<xsl:attribute name="color"><xsl:value-of select="$COVER_RED"/></xsl:attribute>
+													</xsl:if>
+													<xsl:text>Horizontal document</xsl:text>
+												</fo:block>
+											</xsl:if>
 											<fo:block font-size="10pt" line-height="1.1">
 												<xsl:value-of select="concat('© ', $copyrightAbbr, ' ', $copyrightYear)"/>
 												<xsl:if test="$copyrightAbbrIEEE != ''">
