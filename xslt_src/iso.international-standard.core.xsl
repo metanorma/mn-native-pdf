@@ -3374,6 +3374,13 @@
 						<xsl:with-param name="sep">/</xsl:with-param>
 					</xsl:call-template>
 				</xsl:when>
+				<!-- ISO;IEC -->
+				<xsl:when test="contains(mn:abbreviation, ';')">
+					<xsl:call-template name="split">
+						<xsl:with-param name="pText" select="mn:abbreviation"/>
+						<xsl:with-param name="sep">;</xsl:with-param>
+					</xsl:call-template>
+				</xsl:when>
 				<xsl:otherwise>
 					<mnx:item><xsl:value-of select="mn:abbreviation"/></mnx:item>
 				</xsl:otherwise>
@@ -3432,12 +3439,31 @@
 		<xsl:variable name="content-height">20</xsl:variable>
 		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
 		<xsl:choose>
+			<xsl:when test="normalize-space($contextNode/mn:contributor[mn:role[@type = 'publisher']]/mn:organization/mn:abbreviation) != ''">
+				<xsl:for-each select="$contextNode/mn:contributor[mn:role[@type = 'publisher']]/mn:organization[mn:abbreviation]">
+					<xsl:variable name="items">
+						<xsl:call-template name="split_abbreviation"/>
+					</xsl:variable>
+					<xsl:for-each select="xalan:nodeset($items)//mnx:item">
+						<xsl:call-template name="insertLogoImage2024">
+							<xsl:with-param name="num" select="$num"/>
+							<xsl:with-param name="content-height" select="$content-height"/>
+						</xsl:call-template>
+						<xsl:if test="position() != last()">
+							<fo:inline padding-right="1mm" role="SKIP">&#xA0;</fo:inline>
+						</xsl:if>
+					</xsl:for-each>
+					<xsl:if test="position() != last()">
+						<fo:inline padding-right="1mm" role="SKIP">&#xA0;</fo:inline>
+					</xsl:if>
+				</xsl:for-each>
+			</xsl:when>
+		
 			<xsl:when test="normalize-space($contextNode/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization[mn:abbreviation]) != ''">
 				<xsl:for-each select="$contextNode/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization[mn:abbreviation]">
 					<xsl:variable name="items">
 						<xsl:call-template name="split_abbreviation"/>
 					</xsl:variable>
-					
 					<xsl:for-each select="xalan:nodeset($items)//mnx:item">
 						<xsl:call-template name="insertLogoImage2024">
 							<xsl:with-param name="num" select="$num"/>
