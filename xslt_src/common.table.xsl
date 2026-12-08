@@ -3229,20 +3229,20 @@
 				</xsl:variable>
 				
 				<xsl:variable name="title_start" select="ancestor::mn:table[1]/mn:fmt-name/node()[1][self::text()]"/>
-				<xsl:choose>
-					<xsl:when test="$namespace = 'gb'">
-						<xsl:variable name="table_number">
+				<xsl:variable name="table_number">
+					<xsl:choose>
+						<xsl:when test="$namespace = 'gb'">
 							<xsl:choose>
 								<xsl:when test="$lang = 'zh' and contains($title_start, '&#x3000;')"><xsl:value-of select="substring-before($title_start, '&#x3000;')"/></xsl:when>
 								<xsl:when test="contains($title_start, '—')"><xsl:value-of select="substring-before($title_start, '—')"/></xsl:when>
 								<xsl:otherwise><xsl:value-of select="$title_start"/></xsl:otherwise>
 							</xsl:choose>
-						</xsl:variable>
-					</xsl:when>
-					<xsl:otherwise>
-						<xsl:variable name="table_number" select="substring-before($title_start, '—')"/>
-					</xsl:otherwise>
-				</xsl:choose>
+						</xsl:when>
+						<xsl:otherwise>
+							<xsl:value-of select="substring-before($title_start, '—')"/>
+						</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
 				
 				<fo:table-row height="0" keep-with-next.within-page="always" role="SKIP">
 					<fo:table-cell role="SKIP">

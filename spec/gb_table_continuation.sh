@@ -77,7 +77,7 @@ XML
         return 1
     fi
     pdftotext -f 2 -l 2 -layout "$lang.pdf" "$lang-page-2.txt"
-    if ! grep -F "$caption" "$lang-page-2.txt" ||
+    if ! grep -Fx "$caption" < <(sed 's/^[[:blank:]]*//; s/[[:blank:]]*$//' "$lang-page-2.txt") ||
         ! grep -F 'Fixture header' "$lang-page-2.txt"; then
         printf 'Expected %s and the repeated header on page 2 (%s).\n' "$caption" "$lang" >&2
         cat "$lang-page-2.txt" >&2
