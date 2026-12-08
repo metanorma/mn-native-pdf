@@ -54,6 +54,7 @@ XSLT_GENERATED := xslt/iec.international-standard.xsl \
 	xslt/ribose.standard.xsl \
 	xslt/iho.specification.xsl \
 	xslt/iho.standard.xsl \
+	xslt/iala.xsl \
 	xslt/bipm.brochure.xsl \
 	xslt/bipm.mise-en-pratique.xsl \
 	xslt/bipm.guide.xsl \
@@ -245,6 +246,9 @@ documents/%.pdf: sources/%.xml $(MN2PDF_EXECUTABLE) | documents
 #	XSLT_PATH=${XSLT_PATH_BASE}/$${MN_FLAVOR}.$${DOCTYPE}.xsl; \
 #	java -Xss5m -Xmx1024m -jar $(MN2PDF_EXECUTABLE) --xml-file $$FILENAME --xsl-file $$XSLT_PATH --pdf-file $@	
 #endif
+
+xslt/iala.xsl: xslt/iho.standard.xsl xslt_src/iala.core.xsl $(MN2PDF_EXECUTABLE)
+	java -cp "$(MN2PDF_EXECUTABLE)" org.apache.xalan.xslt.Process -IN "$<" -XSL "jar:file:///$(CURDIR)/$(MN2PDF_EXECUTABLE)!/merge_override.xsl" -PARAM override_xsl "file:///$(CURDIR)/xslt_src/iala.core.xsl" -OUT "$@"
 
 xslt/%.xsl: xslt_src/%.core.xsl xslt_src/merge.xsl xalan/xalan.jar
 ifeq ($(OS),Windows_NT)
