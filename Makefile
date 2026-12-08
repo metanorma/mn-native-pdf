@@ -249,6 +249,17 @@ documents/%.pdf: sources/%.xml $(MN2PDF_EXECUTABLE) | documents
 
 xslt/iala.xsl: xslt/iho.standard.xsl xslt_src/iala.core.xsl $(MN2PDF_EXECUTABLE)
 	java -cp "$(MN2PDF_EXECUTABLE)" org.apache.xalan.xslt.Process -IN "$<" -XSL "jar:file:///$(CURDIR)/$(MN2PDF_EXECUTABLE)!/merge_override.xsl" -PARAM override_xsl "file:///$(CURDIR)/xslt_src/iala.core.xsl" -OUT "$@"
+ifeq ($(OS),Windows_NT)
+	powershell -NoProfile -Command "Set-Content -Encoding Ascii '$@.empty.xml' '<empty xmlns=''https://www.metanorma.org/ns/standoc''/>'; & java -cp '$(MN2PDF_EXECUTABLE)' org.apache.xalan.xslt.Process -IN '$@.empty.xml' -XSL '$@' -PARAM output_path '$(CURDIR)/' 1>$$null 2>'$@.stderr'; $$failed = ($$LASTEXITCODE -ne 0) -or ((Get-Item '$@.stderr').Length -gt 0); Get-Content '$@.stderr'; Remove-Item '$@.empty.xml', '$@.stderr'; if ($$failed) { Remove-Item '$@'; exit 1 }"
+else
+	echo '<empty xmlns="https://www.metanorma.org/ns/standoc"/>' > "$@.empty.xml"; \
+	status=0; \
+	java -cp "$(MN2PDF_EXECUTABLE)" org.apache.xalan.xslt.Process -IN "$@.empty.xml" -XSL "$@" -PARAM output_path "$(CURDIR)/" >/dev/null 2>"$@.stderr" || status=$$?; \
+	cat "$@.stderr"; \
+	if test "$$status" -ne 0 || test -s "$@.stderr"; then rm "$@"; status=1; fi; \
+	rm "$@.empty.xml" "$@.stderr"; \
+	exit "$$status"
+endif
 
 xslt/%.xsl: xslt_src/%.core.xsl xslt_src/merge.xsl xalan/xalan.jar
 ifeq ($(OS),Windows_NT)
