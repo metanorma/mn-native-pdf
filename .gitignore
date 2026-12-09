@@ -4,4 +4,3 @@ mn2pdf.jar
 xslt/*.xsl
 xalan/*.jar
 /processor
-/Gemfile.lock
