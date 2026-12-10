@@ -2388,13 +2388,18 @@
 								</xsl:if>
 							</xsl:if>
 							
-							<xsl:if test="$namespace = 'iec' or $namespace = 'iso'">
+							<xsl:if test="$namespace = 'iec' or $namespace = 'iso' or $namespace = 'gb'">
 								<xsl:if test="$continued = 'true'">
 									<fo:inline font-weight="bold" font-style="normal" role="SKIP">
 										<fo:retrieve-table-marker retrieve-class-name="table_number"/>
 									</fo:inline>
 									<fo:inline font-weight="normal" font-style="italic" role="SKIP">
-										<xsl:text> </xsl:text>
+										<xsl:choose>
+											<xsl:when test="$namespace = 'gb'">
+												<xsl:if test="$lang != 'zh'"><xsl:text> </xsl:text></xsl:if>
+											</xsl:when>
+											<xsl:otherwise><xsl:text> </xsl:text></xsl:otherwise>
+										</xsl:choose>
 										<fo:retrieve-table-marker retrieve-class-name="table_continued"/>
 									</fo:inline>
 								</xsl:if>
@@ -2812,7 +2817,7 @@
 	<xsl:template match="mn:thead">
 		<xsl:param name="cols-count"/>
 		<fo:table-header>
-			<xsl:if test="$namespace = 'iec' or $namespace = 'ieee' or $namespace = 'iso' or $namespace = 'jcgm'">
+			<xsl:if test="$namespace = 'iec' or $namespace = 'ieee' or $namespace = 'iso' or $namespace = 'jcgm' or $namespace = 'gb'">
 				<xsl:call-template name="table-header-title">
 					<xsl:with-param name="cols-count" select="$cols-count"/>
 				</xsl:call-template>				
@@ -3180,7 +3185,7 @@
 			</xsl:choose>
 		</xsl:variable>
 		
-		<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iec' or $namespace = 'ieee' or $namespace = 'iso' or $namespace = 'jcgm'">
+		<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iec' or $namespace = 'ieee' or $namespace = 'iso' or $namespace = 'jcgm' or $namespace = 'gb'">
 			<!-- if there isn't 'thead' and there is a table's title -->
 			<xsl:if test="not(ancestor::mn:table/mn:thead) and ancestor::mn:table/mn:fmt-name">
 				<fo:table-header>
@@ -3203,7 +3208,7 @@
 		</xsl:call-template>
 		
 		<fo:table-body>
-			<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iec' or $namespace = 'ieee' or $namespace = 'iso' or $namespace = 'jcgm'">				
+			<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iec' or $namespace = 'ieee' or $namespace = 'iso' or $namespace = 'jcgm' or $namespace = 'gb'">
 				<xsl:variable name="title_continued_">
 					<xsl:call-template name="getLocalizedString">
 						<xsl:with-param name="key">continued</xsl:with-param>
@@ -3214,16 +3219,35 @@
 				<xsl:variable name="title_continued">
 					<xsl:if test="$namespace = 'iec' or $namespace = 'ieee' or $namespace = 'iso' or $namespace = 'jcgm'"><xsl:value-of select="$title_continued_in_parenthesis"/></xsl:if>
 					<xsl:if test="$namespace = 'bsi'"><xsl:value-of select="$title_continued_in_parenthesis"/></xsl:if>
+					<xsl:if test="$namespace = 'gb'">
+						<xsl:choose>
+							<xsl:when test="$lang = 'zh'"><xsl:value-of select="concat('（', $title_continued_, '）')"/></xsl:when>
+							<xsl:otherwise><xsl:value-of select="$title_continued_in_parenthesis"/></xsl:otherwise>
+						</xsl:choose>
+					</xsl:if>
 					<xsl:if test="$namespace = 'pas'">— <xsl:value-of select="$title_continued_"/></xsl:if>
 				</xsl:variable>
 				
 				<xsl:variable name="title_start" select="ancestor::mn:table[1]/mn:fmt-name/node()[1][self::text()]"/>
-				<xsl:variable name="table_number" select="substring-before($title_start, '—')"/>
+				<xsl:variable name="table_number">
+					<xsl:choose>
+						<xsl:when test="$namespace = 'gb'">
+							<xsl:choose>
+								<xsl:when test="$lang = 'zh' and contains($title_start, '&#x3000;')"><xsl:value-of select="substring-before($title_start, '&#x3000;')"/></xsl:when>
+								<xsl:when test="contains($title_start, '—')"><xsl:value-of select="substring-before($title_start, '—')"/></xsl:when>
+								<xsl:otherwise><xsl:value-of select="$title_start"/></xsl:otherwise>
+							</xsl:choose>
+						</xsl:when>
+						<xsl:otherwise>
+							<xsl:value-of select="substring-before($title_start, '—')"/>
+						</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
 				
 				<fo:table-row height="0" keep-with-next.within-page="always" role="SKIP">
 					<fo:table-cell role="SKIP">
 					
-						<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iec' or $namespace = 'iso'">
+						<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iec' or $namespace = 'iso' or $namespace = 'gb'">
 							<fo:marker marker-class-name="table_number" />
 							<fo:marker marker-class-name="table_continued" />
 						</xsl:if>
@@ -3240,7 +3264,7 @@
 						<xsl:if test="$namespace = 'bsi' or $namespace = 'pas'">
 							<fo:marker marker-class-name="table_number"><xsl:value-of select="$table_number"/></fo:marker>
 						</xsl:if>
-						<xsl:if test="$namespace = 'iec' or $namespace = 'iso'">
+						<xsl:if test="$namespace = 'iec' or $namespace = 'iso' or $namespace = 'gb'">
 							<fo:marker marker-class-name="table_number"><xsl:value-of select="normalize-space(translate($table_number, '&#xa0;', ' '))"/></fo:marker>
 						</xsl:if>
 						<fo:marker marker-class-name="table_continued">
