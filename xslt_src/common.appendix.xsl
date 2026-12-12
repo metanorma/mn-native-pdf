@@ -13,7 +13,15 @@
 											version="1.0">
 	
 	<xsl:attribute-set name="appendix-style">
-		<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iso' or $namespace = 'ogc' or $namespace = 'ogc-white-paper' or $namespace = 'm3d' or $namespace = 'gb' or $namespace = 'csd' or $namespace = 'jcgm'">		
+		<xsl:attribute name="role">Sect</xsl:attribute>
+	</xsl:attribute-set>
+	
+	<xsl:template name="refine_appendix-style">
+	
+	</xsl:template>
+
+	<xsl:attribute-set name="appendix-title-style">
+		<xsl:if test="$namespace = 'bsi' or $namespace = 'pas' or $namespace = 'iso' or $namespace = 'ogc' or $namespace = 'ogc-white-paper' or $namespace = 'm3d' or $namespace = 'gb' or $namespace = 'csd' or $namespace = 'jcgm'">
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
 			<xsl:attribute name="font-weight">bold</xsl:attribute>
 			<xsl:attribute name="margin-top">12pt</xsl:attribute>
@@ -33,7 +41,7 @@
 		</xsl:if>
 	</xsl:attribute-set>
 	
-	<xsl:template name="refine_appendix-style">
+	<xsl:template name="refine_appendix-title-style">
 	</xsl:template>
 	
 	<xsl:attribute-set name="appendix-example-style">
@@ -62,11 +70,22 @@
 	<!-- ======================== -->
 	<xsl:template match="mn:appendix">
 		<xsl:call-template name="setNamedDestination"/>
-		<fo:block id="{@id}" xsl:use-attribute-sets="appendix-style">
+		<fo:block xsl:use-attribute-sets="appendix-style">
+		
+			<xsl:call-template name="setId"/>
+		
+			<xsl:call-template name="addTagElementT"/>
+			
+			<xsl:call-template name="setBlockSpanAll"/>
+			
 			<xsl:call-template name="refine_appendix-style"/>
-			<xsl:apply-templates select="mn:fmt-title" />
+		
+			<fo:block xsl:use-attribute-sets="appendix-title-style" role="SKIP">
+				<xsl:call-template name="refine_appendix-title-style"/>
+				<xsl:apply-templates select="mn:fmt-title" />
+			</fo:block>
+			<xsl:apply-templates select="node()[not(self::mn:fmt-title)]"/>
 		</fo:block>
-		<xsl:apply-templates select="node()[not(self::mn:fmt-title)]"/>
 	</xsl:template>
 
 	<xsl:template match="mn:appendix/mn:fmt-title" priority="2">
