@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" 
 											xmlns:fo="http://www.w3.org/1999/XSL/Format" 
-											xmlns:gb="https://www.metanorma.org/ns/gb"
+											xmlns:mn="https://www.metanorma.org/ns/standoc"
 											xmlns:mathml="http://www.w3.org/1998/Math/MathML" 
 											xmlns:xalan="http://xml.apache.org/xalan" 
 											xmlns:fox="http://xmlgraphics.apache.org/fop/extensions" 
@@ -20,20 +20,20 @@
 	<xsl:variable name="debug">false</xsl:variable>
 	
 	
-	<xsl:variable name="part" select="normalize-space(/gb:gb-standard/gb:bibdata/gb:ext/gb:structuredidentifier/gb:project-number/@part)"/>
+	<xsl:variable name="part" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:project-number/@part)"/>
 	
 	<xsl:variable name="standard-name">			
 		<xsl:call-template name="capitalize">
-			<xsl:with-param name="str" select="/gb:gb-standard/gb:bibdata/gb:ext/gb:gbtype/gb:gbscope"/>
+			<xsl:with-param name="str" select="/mn:metanorma/mn:bibdata/mn:ext/mn:gbtype/mn:gbscope"/>
 		</xsl:call-template>
 		<xsl:text> standard (</xsl:text>		
 		<xsl:call-template name="capitalize">
-			<xsl:with-param name="str" select="/gb:gb-standard/gb:bibdata/gb:ext/gb:gbtype/gb:gbmandate"/>
+			<xsl:with-param name="str" select="/mn:metanorma/mn:bibdata/mn:ext/mn:gbtype/mn:gbmandate"/>
 		</xsl:call-template>
 		<xsl:text>)</xsl:text>
 	</xsl:variable>
 	
-	<xsl:variable name="language" select="/gb:gb-standard/gb:bibdata/gb:language"/>
+	<xsl:variable name="language" select="/mn:metanorma/mn:bibdata/mn:language"/>
 	
 		
 	<!-- Example:
@@ -132,198 +132,180 @@
 			</xsl:call-template>
 			
 			<fo:page-sequence master-reference="cover" force-page-count="no-force">
+				<xsl:variable name="bibdata" select="/mn:metanorma/mn:bibdata"/>
+				<xsl:variable name="cover" select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata"/>
+				<xsl:variable name="open-paren"><xsl:choose><xsl:when test="$lang = 'zh'">（</xsl:when><xsl:otherwise>(</xsl:otherwise></xsl:choose></xsl:variable>
+				<xsl:variable name="close-paren"><xsl:choose><xsl:when test="$lang = 'zh'">）</xsl:when><xsl:otherwise>)</xsl:otherwise></xsl:choose></xsl:variable>
 				<fo:flow flow-name="xsl-region-body">
-					<fo:block-container>
-						<xsl:variable name="ccs" select="normalize-space(/gb:gb-standard/gb:bibdata/gb:ext/gb:ccs)"/>
-						<fo:block font-weight="bold" line-height="130%">
-							<xsl:if test="$ccs != ''">
-								<xsl:text>ICS</xsl:text>
-							</xsl:if>
-							<xsl:text> </xsl:text>
-							<xsl:value-of select="$linebreak"/>
-							<xsl:value-of select="substring($ccs, 1, 1)"/>
-							<xsl:text> </xsl:text>
-							<fo:inline font-family="SimHei" font-weight="normal"><xsl:value-of select="substring($ccs, 2)"/></fo:inline>
-							<xsl:text> </xsl:text>
-						</fo:block>
-					</fo:block-container>
+					<!-- Library codes at the left, security classification at the right. -->
+					<fo:table table-layout="fixed" width="100%">
+						<fo:table-column column-width="50%"/>
+						<fo:table-column column-width="50%"/>
+						<fo:table-body>
+							<fo:table-row>
+								<fo:table-cell>
+									<fo:block text-align="left" font-weight="bold" line-height="130%">
+										<xsl:variable name="ics-codes" select="$bibdata/mn:ext/mn:ics/mn:code[normalize-space(.) != '']"/>
+									<xsl:if test="$ics-codes">
+										<fo:block>
+											<xsl:text>ICS </xsl:text>
+											<xsl:for-each select="$ics-codes">
+												<xsl:if test="position() != 1"><xsl:text>, </xsl:text></xsl:if>
+												<xsl:value-of select="."/>
+											</xsl:for-each>
+										</fo:block>
+									</xsl:if>
+									<xsl:variable name="ccs-codes" select="$bibdata/mn:ext/mn:ccs[normalize-space(.) != '']"/>
+									<xsl:if test="$ccs-codes">
+										<fo:block>
+											<xsl:text>CCS </xsl:text>
+											<xsl:for-each select="$ccs-codes">
+												<xsl:if test="position() != 1"><xsl:text>, </xsl:text></xsl:if>
+												<xsl:value-of select="."/>
+											</xsl:for-each>
+										</fo:block>
+									</xsl:if>
+								</fo:block>
+								</fo:table-cell>
+								<fo:table-cell>
+									<fo:block text-align="right">
+										<xsl:if test="normalize-space($cover/mn:gb-security-line) != ''">
+											<fo:block><xsl:value-of select="$cover/mn:gb-security-line"/></fo:block>
+										</xsl:if>
+									</fo:block>
+								</fo:table-cell>
+							</fo:table-row>
+						</fo:table-body>
+					</fo:table>
 					<!-- GB Logo -->
-					<fo:block-container position="absolute" top="3mm" left="119mm"> <!-- top="8mm"  -->
+					<fo:block-container margin-top="5mm" text-align="right">
 						<fo:block>
-							<xsl:variable name="gbprefix" select="normalize-space(java:toLowerCase(java:java.lang.String.new(/gb:gb-standard/gb:bibdata/gb:ext/gb:gbtype/gb:gbprefix)))"/>							
+							<xsl:variable name="gbprefix" select="normalize-space(java:toLowerCase(java:java.lang.String.new(/mn:metanorma/mn:bibdata/mn:ext/mn:gbtype/mn:gbprefix)))"/>
 							<xsl:choose>
 								<xsl:when test="$gbprefix = 'db' or $gbprefix = '81'">
 									<fo:instream-foreign-object fox:alt-text="Logo">
-										<svg id="图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 133.2 66.6"><title>gb-standard-db</title><path d="M56.5,0H0V66.6H56.5A8.5,8.5,0,0,0,65,58.1V8.5A8.5,8.5,0,0,0,56.5,0ZM42.4,56.3a2.9,2.9,0,0,1-2.9,2.9H22.8V7.5H39.5a2.8,2.8,0,0,1,2.9,2.8Z"/><path d="M133.2,24.7V8.5A8.5,8.5,0,0,0,124.7,0H68.2V66.6h56.5a8.5,8.5,0,0,0,8.5-8.5V41.3a8.6,8.6,0,0,0-6.9-8.3A8.6,8.6,0,0,0,133.2,24.7ZM110.6,56.3a2.9,2.9,0,0,1-2.9,2.9H91.1v-22h16.6a2.9,2.9,0,0,1,2.9,2.8Zm0-29.6a2.9,2.9,0,0,1-2.9,2.9H91.1V7.5h16.6a2.8,2.8,0,0,1,2.9,2.8Z"/></svg>
+										<svg xmlns="http://www.w3.org/2000/svg" id="图层_1" data-name="图层 1" viewBox="0 0 133.2 66.6"><title>gb-emblem-db</title><path d="M56.5,0H0V66.6H56.5A8.5,8.5,0,0,0,65,58.1V8.5A8.5,8.5,0,0,0,56.5,0ZM42.4,56.3a2.9,2.9,0,0,1-2.9,2.9H22.8V7.5H39.5a2.8,2.8,0,0,1,2.9,2.8Z"/><path d="M133.2,24.7V8.5A8.5,8.5,0,0,0,124.7,0H68.2V66.6h56.5a8.5,8.5,0,0,0,8.5-8.5V41.3a8.6,8.6,0,0,0-6.9-8.3A8.6,8.6,0,0,0,133.2,24.7ZM110.6,56.3a2.9,2.9,0,0,1-2.9,2.9H91.1v-22h16.6a2.9,2.9,0,0,1,2.9,2.8Zm0-29.6a2.9,2.9,0,0,1-2.9,2.9H91.1V7.5h16.6a2.8,2.8,0,0,1,2.9,2.8Z"/></svg>
 									</fo:instream-foreign-object>
 								</xsl:when>
 								<xsl:when test="$gbprefix = 'gb'">
 									<fo:instream-foreign-object fox:alt-text="Logo">
-										<svg width="29.9mm"  id="图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232.1 117"><defs><style>.cls-1{fill:#fff;}.cls-1,.cls-2,.cls-3{stroke:#000;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.32px;}.cls-3{fill:none;}</style></defs><title>gb-standard-gb</title><path class="cls-1" d="M201.6,36.5c0,5.6-4.3,8.4-8.8,8.4H147.9L136,58.5h55.2c14,0,22.7-9.1,23.7-19.8.7-6.5-.9-14.1-6-19l-9.6,11A7.6,7.6,0,0,1,201.6,36.5Z"/><path class="cls-1" d="M133.6,102.7V14.6h61c6.4,0,11,2,14.3,5.1L218.1,9C212.5,4.1,204.4.7,192.8.7H120.1V116.3l13.6-13.6Z"/><path class="cls-1" d="M216.6,81.1c0-11.9-7.1-16-7.1-16a82,82,0,0,1-9.5,9.5,6.1,6.1,0,0,1,2.3,5c0,3.3-.7,8.9-12.3,8.9H147.9l-14.2,14.2h50.8C203.9,102.7,216.6,95.7,216.6,81.1Z"/><path class="cls-2" d="M223.1,56.7s8.3-11.6,7-23.5c-.8-7.1-3.8-17.2-12-24.2l-9.2,10.7c5.1,4.9,6.7,12.5,6,19-1,10.7-9.7,19.8-23.7,19.8H136l11.9-13.6V28.6h44.9a9.4,9.4,0,0,1,6.5,2.1l9.6-11c-3.3-3.1-7.9-5.1-14.3-5.1h-61v88.1h.1l14.2-14.2V72.8h44.9c3.5,0,5.8.7,7.2,1.8a82,82,0,0,0,9.5-9.5s7.1,4.1,7.1,16c0,14.6-12.7,21.6-32.1,21.6H133.7l-13.6,13.6h72.7c20.6,0,35-13.6,37.4-25.5S232.1,67,223.1,56.7Z"/><line class="cls-3" x1="133.6" y1="14.6" x2="120.1" y2="0.7"/><polygon class="cls-2" points="70.9 59.6 57.8 74.7 85.1 74.7 98.8 59.6 70.9 59.6"/><path class="cls-2" d="M52,15.9c-8.8,0-35,9.3-36,38-.6,16,4.3,28.2,11.3,36.3l10.8-9.8c-5.2-4.8-9.2-12.2-9.2-23.1,0-21.4,21-27.3,28.9-27.3H113L98.8,15.9Z"/><path class="cls-1" d="M49.8,101.6h49v-42L85.1,74.7V88.5H57.8a31,31,0,0,1-19.7-8.1L27.3,90.2C33.8,97.6,42.2,101.6,49.8,101.6Z"/><polygon class="cls-1" points="57.8 45.4 57.8 74.7 70.9 59.6 98.8 59.6 113 45.4 85.1 45.4 57.8 45.4"/><path class="cls-2" d="M98.8,101.6h-49c-7.6,0-16-4-22.5-11.4L17,99.5c9.3,10.1,22.7,16.8,40.8,16.8H113V45.4L98.8,59.6Z"/><path class="cls-1" d="M16,53.9c1-28.7,27.2-38,36-38H98.8L113,30V.7H57.8C34.2.7.7,22,.7,52.9.7,69.8,5.8,87.2,17,99.5l10.3-9.3C20.3,82.1,15.4,69.9,16,53.9Z"/><line class="cls-3" x1="57.8" y1="45.4" x2="70.9" y2="59.6"/><line class="cls-3" x1="85.1" y1="88.5" x2="98.8" y2="101.6"/><line class="cls-3" x1="98.8" y1="15.9" x2="113" y2="0.7"/></svg>
+										<svg xmlns="http://www.w3.org/2000/svg" width="29.9mm" id="图层_1" data-name="图层 1" viewBox="0 0 232.1 117"><defs><style>.cls-1{fill:#fff;}.cls-1,.cls-2,.cls-3{stroke:#000;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.32px;}.cls-3{fill:none;}</style></defs><title>gb-emblem-gb</title><path class="cls-1" d="M201.6,36.5c0,5.6-4.3,8.4-8.8,8.4H147.9L136,58.5h55.2c14,0,22.7-9.1,23.7-19.8.7-6.5-.9-14.1-6-19l-9.6,11A7.6,7.6,0,0,1,201.6,36.5Z"/><path class="cls-1" d="M133.6,102.7V14.6h61c6.4,0,11,2,14.3,5.1L218.1,9C212.5,4.1,204.4.7,192.8.7H120.1V116.3l13.6-13.6Z"/><path class="cls-1" d="M216.6,81.1c0-11.9-7.1-16-7.1-16a82,82,0,0,1-9.5,9.5,6.1,6.1,0,0,1,2.3,5c0,3.3-.7,8.9-12.3,8.9H147.9l-14.2,14.2h50.8C203.9,102.7,216.6,95.7,216.6,81.1Z"/><path class="cls-2" d="M223.1,56.7s8.3-11.6,7-23.5c-.8-7.1-3.8-17.2-12-24.2l-9.2,10.7c5.1,4.9,6.7,12.5,6,19-1,10.7-9.7,19.8-23.7,19.8H136l11.9-13.6V28.6h44.9a9.4,9.4,0,0,1,6.5,2.1l9.6-11c-3.3-3.1-7.9-5.1-14.3-5.1h-61v88.1h.1l14.2-14.2V72.8h44.9c3.5,0,5.8.7,7.2,1.8a82,82,0,0,0,9.5-9.5s7.1,4.1,7.1,16c0,14.6-12.7,21.6-32.1,21.6H133.7l-13.6,13.6h72.7c20.6,0,35-13.6,37.4-25.5S232.1,67,223.1,56.7Z"/><line class="cls-3" x1="133.6" y1="14.6" x2="120.1" y2="0.7"/><polygon class="cls-2" points="70.9 59.6 57.8 74.7 85.1 74.7 98.8 59.6 70.9 59.6"/><path class="cls-2" d="M52,15.9c-8.8,0-35,9.3-36,38-.6,16,4.3,28.2,11.3,36.3l10.8-9.8c-5.2-4.8-9.2-12.2-9.2-23.1,0-21.4,21-27.3,28.9-27.3H113L98.8,15.9Z"/><path class="cls-1" d="M49.8,101.6h49v-42L85.1,74.7V88.5H57.8a31,31,0,0,1-19.7-8.1L27.3,90.2C33.8,97.6,42.2,101.6,49.8,101.6Z"/><polygon class="cls-1" points="57.8 45.4 57.8 74.7 70.9 59.6 98.8 59.6 113 45.4 85.1 45.4 57.8 45.4"/><path class="cls-2" d="M98.8,101.6h-49c-7.6,0-16-4-22.5-11.4L17,99.5c9.3,10.1,22.7,16.8,40.8,16.8H113V45.4L98.8,59.6Z"/><path class="cls-1" d="M16,53.9c1-28.7,27.2-38,36-38H98.8L113,30V.7H57.8C34.2.7.7,22,.7,52.9.7,69.8,5.8,87.2,17,99.5l10.3-9.3C20.3,82.1,15.4,69.9,16,53.9Z"/><line class="cls-3" x1="57.8" y1="45.4" x2="70.9" y2="59.6"/><line class="cls-3" x1="85.1" y1="88.5" x2="98.8" y2="101.6"/><line class="cls-3" x1="98.8" y1="15.9" x2="113" y2="0.7"/></svg>
 									</fo:instream-foreign-object>
-								</xsl:when>								
+								</xsl:when>
 								<xsl:when test="$gbprefix = 'gjb'">
 									<fo:instream-foreign-object fox:alt-text="Logo">
-										<svg id="图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232.2 88.4"><defs><style>.cls-1{fill:#fff;}.cls-1,.cls-2,.cls-3{stroke:#000;stroke-linecap:round;stroke-linejoin:round;}.cls-3{fill:none;}</style></defs><title>gb-standard-gjb</title><path class="cls-1" d="M209.1,27.6c0,4.2-3.3,6.4-6.7,6.4H168.5l-9,10.2h41.7c10.6,0,17.2-6.9,18-14.9.5-4.9-.7-10.7-4.6-14.4l-7.2,8.3A5.9,5.9,0,0,1,209.1,27.6Z"/><path class="cls-1" d="M157.7,77.6V11h46.1a15.4,15.4,0,0,1,10.8,3.9l7-8.1C217.3,3.1,211.2.5,202.4.5H147.5V87.9l10.3-10.3Z"/><path class="cls-1" d="M220.4,61.3c0-9-5.3-12.1-5.3-12.1a70.7,70.7,0,0,1-7.2,7.2,4.5,4.5,0,0,1,1.7,3.7c0,2.5-.5,6.8-9.3,6.8H168.5L157.8,77.6h38.4C210.9,77.6,220.4,72.3,220.4,61.3Z"/><path class="cls-2" d="M225.4,42.9s6.2-8.8,5.2-17.8c-.6-5.4-2.8-13-9-18.3l-7,8.1c3.9,3.7,5.1,9.5,4.6,14.4-.8,8-7.4,14.9-18,14.9H159.5l9-10.2V21.6h33.9a7.5,7.5,0,0,1,5,1.6l7.2-8.3A15.4,15.4,0,0,0,203.8,11H157.7V77.6h.1l10.7-10.7V55h33.9a9.1,9.1,0,0,1,5.5,1.4,70.7,70.7,0,0,0,7.2-7.2s5.3,3.1,5.3,12.1c0,11-9.5,16.3-24.2,16.3H157.8L147.5,87.9h54.9c15.6,0,26.5-10.3,28.3-19.3S232.1,50.6,225.4,42.9Z"/><line class="cls-3" x1="157.7" y1="11" x2="147.5" y2="0.5"/><path class="cls-2" d="M121.4,87.9c10.3,0,20.3-12.1,20.3-24.5V.5h-21V57.6c0,3.9,0,9.3-7.3,9.3H87.7v21h33.7Z"/><path class="cls-1" d="M120.7,57.6c0,3.9,0,9.3-7.3,9.3H87.7v21L98.8,77.4h19.3c8.3,0,13.3-6,13.3-19V11L141.7.5h-21Z"/><line class="cls-3" x1="131.4" y1="11" x2="120.7" y2="0.5"/><line class="cls-3" x1="98.8" y1="77.4" x2="87.7" y2="66.9"/><polygon class="cls-2" points="51.4 45.1 41.5 56.5 62.2 56.5 72.5 45.1 51.4 45.1"/><path class="cls-2" d="M39.3,12c-6.6,0-26.5,7-27.2,28.7-.4,12.1,3.2,21.4,8.5,27.4l8.2-7.3c-3.9-3.7-7-9.3-7-17.5,0-16.2,15.9-20.6,21.9-20.6H83.3L72.6,12Z"/><path class="cls-1" d="M37.6,76.7h35V45.1L62.2,56.5V66.9H43.7a23.8,23.8,0,0,1-14.9-6.1l-8.2,7.3C25.6,73.8,31.9,76.7,37.6,76.7Z"/><polygon class="cls-1" points="41.5 34.3 41.5 56.5 51.4 45.1 72.5 45.1 83.3 34.3 62.2 34.3 41.5 34.3"/><path class="cls-2" d="M72.6,76.7h-35c-5.7,0-12-2.9-17-8.6l-7.7,7.1c7,7.7,17.1,12.7,30.8,12.7H83.3V34.3L72.6,45.1Z"/><path class="cls-1" d="M12.1,40.7C12.8,19,32.7,12,39.3,12H72.6L83.3,22.7V.5H43.7C25.9.5.5,16.6.5,40c0,12.8,3.9,25.9,12.4,35.2l7.7-7.1C15.3,62.1,11.7,52.8,12.1,40.7Z"/><line class="cls-3" x1="41.5" y1="34.3" x2="51.4" y2="45.1"/><line class="cls-3" x1="62.2" y1="66.9" x2="72.6" y2="76.7"/><line class="cls-3" x1="72.6" y1="12" x2="83.3" y2="0.5"/></svg>
+										<svg xmlns="http://www.w3.org/2000/svg" id="图层_1" data-name="图层 1" viewBox="0 0 232.2 88.4"><defs><style>.cls-1{fill:#fff;}.cls-1,.cls-2,.cls-3{stroke:#000;stroke-linecap:round;stroke-linejoin:round;}.cls-3{fill:none;}</style></defs><title>gb-emblem-gjb</title><path class="cls-1" d="M209.1,27.6c0,4.2-3.3,6.4-6.7,6.4H168.5l-9,10.2h41.7c10.6,0,17.2-6.9,18-14.9.5-4.9-.7-10.7-4.6-14.4l-7.2,8.3A5.9,5.9,0,0,1,209.1,27.6Z"/><path class="cls-1" d="M157.7,77.6V11h46.1a15.4,15.4,0,0,1,10.8,3.9l7-8.1C217.3,3.1,211.2.5,202.4.5H147.5V87.9l10.3-10.3Z"/><path class="cls-1" d="M220.4,61.3c0-9-5.3-12.1-5.3-12.1a70.7,70.7,0,0,1-7.2,7.2,4.5,4.5,0,0,1,1.7,3.7c0,2.5-.5,6.8-9.3,6.8H168.5L157.8,77.6h38.4C210.9,77.6,220.4,72.3,220.4,61.3Z"/><path class="cls-2" d="M225.4,42.9s6.2-8.8,5.2-17.8c-.6-5.4-2.8-13-9-18.3l-7,8.1c3.9,3.7,5.1,9.5,4.6,14.4-.8,8-7.4,14.9-18,14.9H159.5l9-10.2V21.6h33.9a7.5,7.5,0,0,1,5,1.6l7.2-8.3A15.4,15.4,0,0,0,203.8,11H157.7V77.6h.1l10.7-10.7V55h33.9a9.1,9.1,0,0,1,5.5,1.4,70.7,70.7,0,0,0,7.2-7.2s5.3,3.1,5.3,12.1c0,11-9.5,16.3-24.2,16.3H157.8L147.5,87.9h54.9c15.6,0,26.5-10.3,28.3-19.3S232.1,50.6,225.4,42.9Z"/><line class="cls-3" x1="157.7" y1="11" x2="147.5" y2="0.5"/><path class="cls-2" d="M121.4,87.9c10.3,0,20.3-12.1,20.3-24.5V.5h-21V57.6c0,3.9,0,9.3-7.3,9.3H87.7v21h33.7Z"/><path class="cls-1" d="M120.7,57.6c0,3.9,0,9.3-7.3,9.3H87.7v21L98.8,77.4h19.3c8.3,0,13.3-6,13.3-19V11L141.7.5h-21Z"/><line class="cls-3" x1="131.4" y1="11" x2="120.7" y2="0.5"/><line class="cls-3" x1="98.8" y1="77.4" x2="87.7" y2="66.9"/><polygon class="cls-2" points="51.4 45.1 41.5 56.5 62.2 56.5 72.5 45.1 51.4 45.1"/><path class="cls-2" d="M39.3,12c-6.6,0-26.5,7-27.2,28.7-.4,12.1,3.2,21.4,8.5,27.4l8.2-7.3c-3.9-3.7-7-9.3-7-17.5,0-16.2,15.9-20.6,21.9-20.6H83.3L72.6,12Z"/><path class="cls-1" d="M37.6,76.7h35V45.1L62.2,56.5V66.9H43.7a23.8,23.8,0,0,1-14.9-6.1l-8.2,7.3C25.6,73.8,31.9,76.7,37.6,76.7Z"/><polygon class="cls-1" points="41.5 34.3 41.5 56.5 51.4 45.1 72.5 45.1 83.3 34.3 62.2 34.3 41.5 34.3"/><path class="cls-2" d="M72.6,76.7h-35c-5.7,0-12-2.9-17-8.6l-7.7,7.1c7,7.7,17.1,12.7,30.8,12.7H83.3V34.3L72.6,45.1Z"/><path class="cls-1" d="M12.1,40.7C12.8,19,32.7,12,39.3,12H72.6L83.3,22.7V.5H43.7C25.9.5.5,16.6.5,40c0,12.8,3.9,25.9,12.4,35.2l7.7-7.1C15.3,62.1,11.7,52.8,12.1,40.7Z"/><line class="cls-3" x1="41.5" y1="34.3" x2="51.4" y2="45.1"/><line class="cls-3" x1="62.2" y1="66.9" x2="72.6" y2="76.7"/><line class="cls-3" x1="72.6" y1="12" x2="83.3" y2="0.5"/></svg>
 									</fo:instream-foreign-object>
 								</xsl:when>
 								<xsl:when test="$gbprefix = 'gm'">
 									<fo:instream-foreign-object fox:alt-text="Logo">
-										<svg id="图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 187.2 95.1"><title>gb-standard-gm</title><polygon points="160 0 141.8 32.9 123.6 0 96.3 0 96.3 11.3 96.3 95.1 123.6 95.1 123.6 60.7 125 63.3 141.8 93.6 158.5 63.3 160 60.7 160 95.1 187.2 95.1 187.2 11.3 187.2 0 160 0"/><path d="M81.3,0H9.9A10,10,0,0,0,0,9.9V85.2a9.9,9.9,0,0,0,9.9,9.9h43a9.9,9.9,0,0,0,6.8-2.7v2.7H91.2V43.2H48.8v9.5H59.7V78.9A5.7,5.7,0,0,1,54,84.5H37.2a5.7,5.7,0,0,1-5.7-5.6V16.3a5.8,5.8,0,0,1,5.7-5.7H54a5.8,5.8,0,0,1,5.7,5.7V31.2H91.2V9.9A10,10,0,0,0,81.3,0Z"/></svg>
+										<svg xmlns="http://www.w3.org/2000/svg" id="图层_1" data-name="图层 1" viewBox="0 0 187.2 95.1"><title>gb-emblem-gm</title><polygon points="160 0 141.8 32.9 123.6 0 96.3 0 96.3 11.3 96.3 95.1 123.6 95.1 123.6 60.7 125 63.3 141.8 93.6 158.5 63.3 160 60.7 160 95.1 187.2 95.1 187.2 11.3 187.2 0 160 0"/><path d="M81.3,0H9.9A10,10,0,0,0,0,9.9V85.2a9.9,9.9,0,0,0,9.9,9.9h43a9.9,9.9,0,0,0,6.8-2.7v2.7H91.2V43.2H48.8v9.5H59.7V78.9A5.7,5.7,0,0,1,54,84.5H37.2a5.7,5.7,0,0,1-5.7-5.6V16.3a5.8,5.8,0,0,1,5.7-5.7H54a5.8,5.8,0,0,1,5.7,5.7V31.2H91.2V9.9A10,10,0,0,0,81.3,0Z"/></svg>
 									</fo:instream-foreign-object>
 								</xsl:when>
 								<xsl:when test="$gbprefix = 'jjf'">
 									<fo:instream-foreign-object fox:alt-text="Logo">
-										<svg id="图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226.8 89.6"><defs><style>.cls-1,.cls-2,.cls-3{stroke:#000;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.2px;}.cls-2{fill:#fff;}.cls-3{fill:none;}</style></defs><title>gb-standard-jjf</title><polygon class="cls-1" points="84.3 12.3 75.1 23.9 144.4 23.9 144.4 0.6 133.7 12.3 84.3 12.3"/><polygon class="cls-2" points="75.1 23.9 84.3 12.3 133.7 12.3 144.4 0.6 75.1 0.6 75.1 23.9"/><path class="cls-2" d="M92,73.6c2.6,2.2,6.2,3.4,11.3,3.4,13.4,0,19.1-7.3,19.1-22.2V13.5L110.7,23.7V62s-1,4.6-5.5,4.6a7.5,7.5,0,0,1-3.9-1h0Z" transform="translate(0)"/><path class="cls-1" d="M86.8,57c0,7.1,1.2,13,5.2,16.6l9.3-8h0c-1.9-1.1-2.8-3.3-2.8-6.2V44L86.8,51.7Z" transform="translate(0)"/><path class="cls-1" d="M110.7,12.3V23.7l11.7-10.2V54.8c0,14.9-5.7,22.2-19.1,22.2-5.1,0-8.7-1.2-11.3-3.4l-7.9,6.8c5,4.5,12,7.4,20.8,7.4,19,0,29.1-14.2,29.1-25.8V12.3Z" transform="translate(0)"/><path class="cls-2" d="M86.8,57V51.7L98.5,44H75.1V59.4a28.7,28.7,0,0,0,9,21L92,73.6C88,70,86.8,64.1,86.8,57Z" transform="translate(0)"/><polyline class="cls-3" points="88.4 53.6 86.8 51.7 75.1 44"/><line class="cls-3" x1="84.3" y1="12.3" x2="75.1" y2="0.6"/><polygon class="cls-1" points="9.8 12.3 0.6 23.9 69.9 23.9 69.9 0.6 59.1 12.3 9.8 12.3"/><polygon class="cls-2" points="0.6 23.9 9.8 12.3 59.1 12.3 69.9 0.6 0.6 0.6 0.6 23.9"/><path class="cls-2" d="M17.5,73.6C20,75.8,23.7,77,28.8,77c13.4,0,19-7.3,19-22.2V13.5L36.2,23.7V62s-1.1,4.6-5.5,4.6a8.2,8.2,0,0,1-4-1h0Z" transform="translate(0)"/><path class="cls-1" d="M12.3,57c0,7.1,1.2,13,5.2,16.6l9.2-8h0c-1.8-1.1-2.8-3.3-2.8-6.2V44L12.3,51.7Z" transform="translate(0)"/><path class="cls-1" d="M36.2,12.3V23.7L47.8,13.5V54.8c0,14.9-5.6,22.2-19,22.2-5.1,0-8.8-1.2-11.3-3.4L9.6,80.4c5,4.5,12,7.4,20.7,7.4,19,0,29.2-14.2,29.2-25.8V12.3Z" transform="translate(0)"/><path class="cls-2" d="M12.3,57V51.7L23.9,44H.6V59.4a28.4,28.4,0,0,0,9,21l7.9-6.8C13.5,70,12.3,64.1,12.3,57Z" transform="translate(0)"/><polyline class="cls-3" points="13.9 53.6 12.3 51.7 0.6 44"/><line class="cls-3" x1="9.8" y1="12.3" x2="0.6" y2="0.6"/><polygon class="cls-1" points="226.2 0.6 173.4 0.6 152.4 0.6 149.1 0.6 149.1 89 173.4 89 173.4 24.9 226.2 24.9 226.2 0.6"/><rect class="cls-1" x="161.3" y="36.6" width="64.9" height="24.33"/><polygon class="cls-2" points="162.1 48.8 216.1 48.8 226.2 36.6 173.4 36.6 162.1 48.8"/><polygon class="cls-2" points="152.4 0.6 149.1 0.6 149.1 89 161.3 79.1 161.3 12.3 216.8 12.3 226.2 0.6 173.4 0.6 152.4 0.6"/><line class="cls-3" x1="161.3" y1="12.3" x2="149.1" y2="0.6"/></svg>
+										<svg xmlns="http://www.w3.org/2000/svg" id="图层_1" data-name="图层 1" viewBox="0 0 226.8 89.6"><defs><style>.cls-1,.cls-2,.cls-3{stroke:#000;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.2px;}.cls-2{fill:#fff;}.cls-3{fill:none;}</style></defs><title>gb-emblem-jjf</title><polygon class="cls-1" points="84.3 12.3 75.1 23.9 144.4 23.9 144.4 0.6 133.7 12.3 84.3 12.3"/><polygon class="cls-2" points="75.1 23.9 84.3 12.3 133.7 12.3 144.4 0.6 75.1 0.6 75.1 23.9"/><path class="cls-2" d="M92,73.6c2.6,2.2,6.2,3.4,11.3,3.4,13.4,0,19.1-7.3,19.1-22.2V13.5L110.7,23.7V62s-1,4.6-5.5,4.6a7.5,7.5,0,0,1-3.9-1h0Z" transform="translate(0)"/><path class="cls-1" d="M86.8,57c0,7.1,1.2,13,5.2,16.6l9.3-8h0c-1.9-1.1-2.8-3.3-2.8-6.2V44L86.8,51.7Z" transform="translate(0)"/><path class="cls-1" d="M110.7,12.3V23.7l11.7-10.2V54.8c0,14.9-5.7,22.2-19.1,22.2-5.1,0-8.7-1.2-11.3-3.4l-7.9,6.8c5,4.5,12,7.4,20.8,7.4,19,0,29.1-14.2,29.1-25.8V12.3Z" transform="translate(0)"/><path class="cls-2" d="M86.8,57V51.7L98.5,44H75.1V59.4a28.7,28.7,0,0,0,9,21L92,73.6C88,70,86.8,64.1,86.8,57Z" transform="translate(0)"/><polyline class="cls-3" points="88.4 53.6 86.8 51.7 75.1 44"/><line class="cls-3" x1="84.3" y1="12.3" x2="75.1" y2="0.6"/><polygon class="cls-1" points="9.8 12.3 0.6 23.9 69.9 23.9 69.9 0.6 59.1 12.3 9.8 12.3"/><polygon class="cls-2" points="0.6 23.9 9.8 12.3 59.1 12.3 69.9 0.6 0.6 0.6 0.6 23.9"/><path class="cls-2" d="M17.5,73.6C20,75.8,23.7,77,28.8,77c13.4,0,19-7.3,19-22.2V13.5L36.2,23.7V62s-1.1,4.6-5.5,4.6a8.2,8.2,0,0,1-4-1h0Z" transform="translate(0)"/><path class="cls-1" d="M12.3,57c0,7.1,1.2,13,5.2,16.6l9.2-8h0c-1.8-1.1-2.8-3.3-2.8-6.2V44L12.3,51.7Z" transform="translate(0)"/><path class="cls-1" d="M36.2,12.3V23.7L47.8,13.5V54.8c0,14.9-5.6,22.2-19,22.2-5.1,0-8.8-1.2-11.3-3.4L9.6,80.4c5,4.5,12,7.4,20.7,7.4,19,0,29.2-14.2,29.2-25.8V12.3Z" transform="translate(0)"/><path class="cls-2" d="M12.3,57V51.7L23.9,44H.6V59.4a28.4,28.4,0,0,0,9,21l7.9-6.8C13.5,70,12.3,64.1,12.3,57Z" transform="translate(0)"/><polyline class="cls-3" points="13.9 53.6 12.3 51.7 0.6 44"/><line class="cls-3" x1="9.8" y1="12.3" x2="0.6" y2="0.6"/><polygon class="cls-1" points="226.2 0.6 173.4 0.6 152.4 0.6 149.1 0.6 149.1 89 173.4 89 173.4 24.9 226.2 24.9 226.2 0.6"/><rect class="cls-1" x="161.3" y="36.6" width="64.9" height="24.33"/><polygon class="cls-2" points="162.1 48.8 216.1 48.8 226.2 36.6 173.4 36.6 162.1 48.8"/><polygon class="cls-2" points="152.4 0.6 149.1 0.6 149.1 89 161.3 79.1 161.3 12.3 216.8 12.3 226.2 0.6 173.4 0.6 152.4 0.6"/><line class="cls-3" x1="161.3" y1="12.3" x2="149.1" y2="0.6"/></svg>
 									</fo:instream-foreign-object>
 								</xsl:when>
 								<xsl:when test="$gbprefix = 'zb'">
 									<fo:instream-foreign-object fox:alt-text="Logo">
-										<svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-											 viewBox="0 0 157.1 81.9" style="enable-background:new 0 0 157.1 81.9;" xml:space="preserve">
+										<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="图层_1" x="0px" y="0px" viewBox="0 0 157.1 81.9" style="enable-background:new 0 0 157.1 81.9;" xml:space="preserve">
 										<g>
 											<rect x="80.8" width="32.2" height="81.9"/>
-											<polygon points="74.9,46.2 42.7,81.9 74.9,81.9 	"/>
-											<polygon points="33.6,0 0,0 0,37.8 	"/>
-											<path d="M157.1,61.1c0-8.6-6-17.5-15.4-21c7.7-1.1,14.6-10.4,14.6-21.2c0-10.8-9.5-19-27.7-19h-11.7v81.1
-												c5.3,0.4,11.4,0.8,17.7,0.8C153,81.9,157.1,69.8,157.1,61.1z"/>
-											<polygon points="75.6,0 40.6,0 0,81.9 35,81.9 	"/>
+											<polygon points="74.9,46.2 42.7,81.9 74.9,81.9  "/>
+											<polygon points="33.6,0 0,0 0,37.8  "/>
+											<path d="M157.1,61.1c0-8.6-6-17.5-15.4-21c7.7-1.1,14.6-10.4,14.6-21.2c0-10.8-9.5-19-27.7-19h-11.7v81.1             c5.3,0.4,11.4,0.8,17.7,0.8C153,81.9,157.1,69.8,157.1,61.1z"/>
+											<polygon points="75.6,0 40.6,0 0,81.9 35,81.9  "/>
 										</g>
 										</svg>
 									</fo:instream-foreign-object>
 								</xsl:when>
-								<xsl:when test="$gbprefix = 'ls' or $gbprefix = 'abc'">
+								<xsl:when test="$gbprefix != ''">
 									<xsl:attribute name="text-align">right</xsl:attribute>
 									<xsl:attribute name="font-weight">bold</xsl:attribute>
-									<fo:inline font-size="36pt"><xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:ext/gb:gbtype/gb:gbprefix"/></fo:inline>
+									<fo:inline font-size="36pt"><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:gbtype/mn:gbprefix"/></fo:inline>
 								</xsl:when>
 								<!-- <xsl:when test="$gbprefix = 'gb'">
 									<fo:external-graphic src="{concat('data:image/gif;base64,', normalize-space($Image-GB-Logo))}" width="29.9mm" content-height="14.8mm" content-width="scale-to-fit" scaling="uniform" fox:alt-text="Image GB Logo"/>
 								</xsl:when> -->
-								<xsl:otherwise>&#xA0;</xsl:otherwise>
+								<xsl:otherwise> </xsl:otherwise>
 							</xsl:choose>
 						</fo:block>
 					</fo:block-container>
-					<!-- National standard (Recommended) -->
-					<fo:block-container position="absolute" left="0mm" top="28mm" width="170mm" text-align="center">
-						<fo:block font-weight="bold" font-size="12pt"> <!-- font-stretch="wider" not supported by FOP-->
-							<xsl:call-template name="addLetterSpacing">
-								<xsl:with-param name="text" select="$standard-name"/>
-								<xsl:with-param name="letter-spacing" select="0.7"/>
-							</xsl:call-template>
+					<xsl:if test="normalize-space($cover/mn:gb-standard-class) != ''">
+						<fo:block text-align="center" font-family="SimHei, {$font_noto_sans}" font-size="22pt" margin-top="6mm">
+							<xsl:value-of select="$cover/mn:gb-standard-class"/>
 						</fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="0mm" top="43mm" height="46.4mm" width="165mm" text-align="right">
-						<fo:block>
-							<!-- GB/T/303 80021.1 -->
-							<fo:block font-family="SimHei" font-size="14pt">
-								<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:docidentifier[@type = 'gb']"/>							
-							</fo:block>
-							<!-- Partly Supercedes GB/T 88021-2016 -->
-							<fo:block margin-top="2.85pt">
-								<xsl:variable name="title-partly-supercedes">
-									<xsl:choose>
-										<xsl:when test="$lang = 'zh'">部分代替 </xsl:when>
-										<xsl:otherwise>Partly Supercedes </xsl:otherwise>
-									</xsl:choose>
-								</xsl:variable>
-								<xsl:value-of select="$title-partly-supercedes"/>								
-								<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:relation[@type='obsoletes']/gb:bibitem/gb:docidentifier"/>
-							</fo:block>
+					</xsl:if>
+					<xsl:if test="normalize-space($bibdata/mn:docidentifier[@type='gb']) != ''">
+						<fo:block text-align="right" font-family="SimHei, {$font_noto_sans}" font-size="14pt" margin-top="6mm">
+							<xsl:value-of select="$bibdata/mn:docidentifier[@type='gb']"/>
 						</fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="0mm" top="66mm" height="2mm" width="170mm" border-top="1pt solid black">
-						<fo:block>&#xA0;</fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="-2.5mm" top="106mm" height="124mm" width="165mm" text-align="center">
-						<!-- Cereals and pulses—Specifications and test methods—Part 1: Rice -->
-						<fo:block font-size="26pt" line-height="130%">
-							<xsl:attribute name="font-family">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'">SimSun</xsl:when>
-									<xsl:otherwise>Cambria</xsl:otherwise>
-								</xsl:choose>
-							</xsl:attribute>
-							<xsl:call-template name="insertTitle">
-								<xsl:with-param name="lang" select="$language"/>
-							</xsl:call-template>
-						</fo:block>
-						<fo:block font-size="14pt" margin-top="28.35pt" margin-bottom="28.35pt">							
-							<xsl:variable name="secondlang">
-								<xsl:choose>
-									<xsl:when test="$language = 'en'">zh</xsl:when>
-									<xsl:when test="$language = 'zh'">en</xsl:when>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:if test="$secondlang = 'en'">
-								<xsl:attribute name="font-family">SimHei</xsl:attribute>
+					</xsl:if>
+					<xsl:variable name="supersedes" select="$bibdata/mn:relation[@type='obsoletes']/mn:bibitem/mn:docidentifier[not(@scope) and not(@type='metanorma-ordinal') and normalize-space(.) != '']"/>
+					<xsl:if test="$supersedes">
+						<fo:block text-align="right" margin-top="3pt">
+							<xsl:if test="normalize-space($cover/mn:gb-supersedes-label) != ''">
+								<xsl:value-of select="$cover/mn:gb-supersedes-label"/><xsl:text> </xsl:text>
 							</xsl:if>
-							<xsl:call-template name="insertTitle">
-								<xsl:with-param name="lang" select="$secondlang"/>
-							</xsl:call-template>
+							<xsl:for-each select="$supersedes">
+								<xsl:if test="position() != 1">、</xsl:if>
+								<xsl:value-of select="."/>
+							</xsl:for-each>
 						</fo:block>
-						<!-- (ISO 17301-1:2016, IDT) -->
-						<fo:block font-size="14pt" margin-top="30pt">
-							<xsl:text>&#xA0;</xsl:text>
-								<xsl:if test="/gb:gb-standard/gb:bibdata/gb:relation[@type='adoptedFrom']/gb:bibitem/gb:docidentifier">
-									<xsl:text>(</xsl:text>
-										<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:relation[@type='adoptedFrom']/gb:bibitem/gb:docidentifier"/>
-										<xsl:text>, </xsl:text>
-										<xsl:text> IDT</xsl:text>
-									<xsl:text>)</xsl:text>
-								</xsl:if>
-							<xsl:text>&#xA0;</xsl:text>
-						</fo:block>
-						<!-- （CD） -->
-						<fo:block font-size="12pt" margin-top="30pt">
-							<xsl:text>(</xsl:text>
-							<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:status/gb:stage/@abbreviation"/>
-							<xsl:text>)</xsl:text>
-						</fo:block>
-						<fo:block text-align="justify">
-							<!-- When submitting feedback, please attach any relevant patents that you are aware of, together with supporting documents. -->
-							<xsl:apply-templates select="/gb:gb-standard/gb:boilerplate/gb:legal-statement"/>
-						</fo:block>
-						<fo:block margin-top="9.05pt">
-							<xsl:text>（</xsl:text>
-							<xsl:variable name="title-completion-date">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'">本稿完成日期</xsl:when>
-									<xsl:otherwise>Completion date for this manuscript</xsl:otherwise>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:value-of select="$title-completion-date"/>							
-							<xsl:text>: </xsl:text>
-								<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:version/gb:revision-date"/>
-							<xsl:text>)</xsl:text>
-						</fo:block>
-					</fo:block-container>
-					<fo:block-container position="absolute" left="0mm" top="239mm" width="170mm" border-bottom="1pt solid black">
-						<fo:block font-family="SimHei" font-size="14pt" text-align-last="justify" margin-bottom="2.5mm">
-							<xsl:variable name="title-issuance-date">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'"># 发布</xsl:when>
-									<xsl:otherwise>Issuance Date: #</xsl:otherwise>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:value-of select="java:replaceAll(java:java.lang.String.new($title-issuance-date),'#',/gb:gb-standard/gb:bibdata/gb:date[@type='issued']/gb:on)"/>
-							
-							<fo:inline keep-together.within-line="always">
-								<fo:leader  leader-pattern="space"/>
-							</fo:inline>
-							
-							<xsl:variable name="title-implementation-date">
-								<xsl:choose>
-									<xsl:when test="$lang = 'zh'"># 实施</xsl:when>
-									<xsl:otherwise>Implementation Date: #</xsl:otherwise>
-								</xsl:choose>
-							</xsl:variable>
-							<xsl:value-of select="java:replaceAll(java:java.lang.String.new($title-implementation-date),'#',/gb:gb-standard/gb:bibdata/gb:date[@type='implemented']/gb:on)"/>
-							
-						</fo:block>
-					</fo:block-container>
+					</xsl:if>
+					<fo:block border-top="1pt solid black" margin-top="6mm"/>
+					<fo:block text-align="center" margin-top="24mm">
+						<xsl:if test="$bibdata/mn:title[@language='zh' and normalize-space(.) != '']">
+							<fo:block font-family="SimSun, {$font_noto_serif}" font-size="26pt" line-height="130%">
+								<xsl:call-template name="insertTitle"><xsl:with-param name="lang" select="'zh'"/></xsl:call-template>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="$bibdata/mn:title[@language='en' and normalize-space(.) != '']">
+							<fo:block font-family="Cambria, {$font_noto_serif}" font-size="14pt" margin-top="10mm">
+								<xsl:call-template name="insertTitle"><xsl:with-param name="lang" select="'en'"/></xsl:call-template>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="normalize-space($cover/mn:gb-iso-relation) != ''">
+							<fo:block font-size="14pt" margin-top="10mm">
+								<xsl:value-of select="$open-paren"/><xsl:value-of select="$cover/mn:gb-iso-relation"/><xsl:value-of select="$close-paren"/>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="normalize-space($cover/mn:gb-draft-category) != ''">
+							<fo:block font-size="12pt" margin-top="10mm">
+								<xsl:value-of select="$open-paren"/><xsl:value-of select="$cover/mn:gb-draft-category"/><xsl:value-of select="$close-paren"/>
+							</fo:block>
+						</xsl:if>
+						<xsl:variable name="completion-date" select="($bibdata/mn:date[@type='created' or @type='updated']/*[self::mn:on or self::mn:from][normalize-space(.) != ''])[1]"/>
+						<xsl:if test="normalize-space($cover/mn:gb-completion-label) != '' and $completion-date">
+							<fo:block margin-top="3mm">
+								<xsl:value-of select="$open-paren"/><xsl:value-of select="$cover/mn:gb-completion-label"/><xsl:value-of select="$completion-date"/><xsl:value-of select="$close-paren"/>
+							</fo:block>
+						</xsl:if>
+						<xsl:if test="normalize-space(/mn:metanorma/mn:boilerplate/mn:legal-statement) != ''">
+							<fo:block text-align="justify" margin-top="6mm">
+								<xsl:apply-templates select="/mn:metanorma/mn:boilerplate/mn:legal-statement"/>
+							</fo:block>
+						</xsl:if>
+					</fo:block>
+					<xsl:if test="normalize-space($cover/mn:gb-labelled-publisheddate) != '' or normalize-space($cover/mn:gb-labelled-implementeddate) != '' or normalize-space($cover/mn:gb-issuer) != ''">
+						<fo:block-container position="absolute" left="0mm" top="235mm" width="100%">
+							<xsl:if test="normalize-space($cover/mn:gb-labelled-publisheddate) != '' or normalize-space($cover/mn:gb-labelled-implementeddate) != ''">
+								<fo:block font-family="SimHei, {$font_noto_sans}" font-size="14pt" text-align-last="justify" border-bottom="1pt solid black" padding-bottom="2.5mm">
+									<xsl:value-of select="$cover/mn:gb-labelled-publisheddate"/>
+									<fo:leader leader-pattern="space"/>
+									<xsl:value-of select="$cover/mn:gb-labelled-implementeddate"/>
+								</fo:block>
+							</xsl:if>
+							<xsl:if test="normalize-space($cover/mn:gb-issuer) != ''">
+								<fo:block text-align="center" font-family="SimHei, {$font_noto_sans}" font-size="16pt" margin-top="4mm">
+									<xsl:value-of select="$cover/mn:gb-issuer"/>
+								</fo:block>
+							</xsl:if>
+						</fo:block-container>
+					</xsl:if>
 					<fo:block break-after="page"/>
-					<fo:block>&#xA0;</fo:block>
+					<fo:block> </fo:block>
 				</fo:flow>
 			</fo:page-sequence>
 			
@@ -415,10 +397,10 @@
 							<xsl:value-of select="$standard-name"/>
 						</fo:block>
 						<fo:block margin-top="14pt" margin-bottom="14pt">
-							<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:title[@language = 'zh' and @type = 'title-main']"/>
+							<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@language = 'zh' and @type = 'title-main']"/>
 						</fo:block>
 						<fo:block margin-top="14pt" margin-bottom="14pt">
-							<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:docidentifier[@type = 'gb']"/>
+							<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'gb']"/>
 						</fo:block>
 					</fo:block-container>
 				</fo:flow>				
@@ -436,13 +418,13 @@
 			</xsl:choose>
 		</xsl:variable>
 		
-		<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:title[@language = $lang and @type='title-intro']"/>
-		<xsl:variable name="title-main" select="/gb:gb-standard/gb:bibdata/gb:title[@language = $lang and @type = 'title-main']"/>
+		<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type='title-intro']"/>
+		<xsl:variable name="title-main" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type = 'title-main']"/>
 		<xsl:if test="normalize-space($title-main) != ''">
 			<xsl:value-of select="$delimeter"/>
 			<xsl:value-of select="$title-main"/>
 		</xsl:if>
-		<xsl:variable name="title-part" select="/gb:gb-standard/gb:bibdata/gb:title[@language = $lang and @type = 'title-part']"/>
+		<xsl:variable name="title-part" select="/mn:metanorma/mn:bibdata/mn:title[@language = $lang and @type = 'title-part']"/>
 		<xsl:if test="normalize-space($title-part) != ''">
 			<xsl:value-of select="$delimeter"/>
 			<xsl:if test="$part != ''">
@@ -473,10 +455,10 @@
 	<!-- ============================= -->
 
 	<!-- element with title -->
-	<xsl:template match="*[gb:title]" mode="contents">
+	<xsl:template match="*[mn:title]" mode="contents">
 		<xsl:variable name="level">
 			<xsl:call-template name="getLevel">
-				<xsl:with-param name="depth" select="gb:title/@depth"/>
+				<xsl:with-param name="depth" select="mn:title/@depth"/>
 			</xsl:call-template>
 		</xsl:variable>
 		
@@ -489,8 +471,8 @@
 		
 		<xsl:variable name="skip">
 			<xsl:choose>
-				<xsl:when test="ancestor-or-self::gb:bibitem">true</xsl:when>
-				<xsl:when test="ancestor-or-self::gb:term">true</xsl:when>	
+				<xsl:when test="ancestor-or-self::mn:bibitem">true</xsl:when>
+				<xsl:when test="ancestor-or-self::mn:term">true</xsl:when>
 				<xsl:otherwise>false</xsl:otherwise>
 			</xsl:choose>
 		</xsl:variable>
@@ -533,7 +515,7 @@
 	<!-- title      -->
 	<!-- ====== -->
 	
-	<xsl:template match="gb:annex/gb:title">
+	<xsl:template match="mn:annex/mn:title">
 		<xsl:variable name="level">
 			<xsl:call-template name="getLevel"/>
 		</xsl:variable>
@@ -549,13 +531,13 @@
 	</xsl:template>
 	
 	<!-- Bibliography -->
-	<xsl:template match="gb:references[not(@normative='true')]/gb:title">
+	<xsl:template match="mn:references[not(@normative='true')]/mn:title">
 		<fo:block font-family="SimHei" text-align="center" margin-top="6pt" margin-bottom="16pt" keep-with-next="always">
 			<xsl:apply-templates />
 		</fo:block>
 	</xsl:template>
 	
-	<xsl:template match="gb:title" name="title">
+	<xsl:template match="mn:title" name="title">
 		
 		<xsl:variable name="level">
 			<xsl:call-template name="getLevel"/>
@@ -570,7 +552,7 @@
 		
 		<xsl:variable name="font-family">
 			<xsl:choose>
-				<xsl:when test="ancestor::gb:annex and $level &gt;= 3">SimSun</xsl:when>
+				<xsl:when test="ancestor::mn:annex and $level &gt;= 3">SimSun</xsl:when>
 				<xsl:when test="$element-name = 'fo:inline'">SimSun</xsl:when>
 				<xsl:otherwise>SimHei</xsl:otherwise>
 			</xsl:choose>
@@ -578,7 +560,7 @@
 		
 		<xsl:variable name="font-size">
 			<xsl:choose>
-				<xsl:when test="ancestor::gb:preface">16pt</xsl:when>
+				<xsl:when test="ancestor::mn:preface">16pt</xsl:when>
 				<xsl:otherwise>10.5pt</xsl:otherwise>
 			</xsl:choose>
 		</xsl:variable>
@@ -590,8 +572,8 @@
 			<xsl:attribute name="font-family"><xsl:value-of select="$font-family"/></xsl:attribute>
 			<xsl:attribute name="margin-top">
 				<xsl:choose>
-					<xsl:when test="ancestor::gb:preface">8pt</xsl:when>
-					<xsl:when test="$level = 2 and ancestor::gb:annex">10pt</xsl:when>
+					<xsl:when test="ancestor::mn:preface">8pt</xsl:when>
+					<xsl:when test="$level = 2 and ancestor::mn:annex">10pt</xsl:when>
 					<xsl:when test="$level = 1">16pt</xsl:when>
 					<xsl:when test="$level = ''">6pt</xsl:when>
 					<xsl:when test="$level &gt;= 5">6pt</xsl:when>
@@ -600,7 +582,7 @@
 			</xsl:attribute>
 			<xsl:attribute name="margin-bottom">
 				<xsl:choose>
-					<xsl:when test="ancestor::gb:preface">24pt</xsl:when>
+					<xsl:when test="ancestor::mn:preface">24pt</xsl:when>
 					<xsl:when test="$level = 1">16pt</xsl:when>
 					<xsl:when test="$level &gt;= 5">6pt</xsl:when>
 					<xsl:otherwise>8pt</xsl:otherwise>
@@ -609,7 +591,7 @@
 			
 			
 			<xsl:attribute name="keep-with-next">always</xsl:attribute>		
-			<xsl:if test="ancestor::gb:preface">
+			<xsl:if test="ancestor::mn:preface">
 				<xsl:attribute name="text-align">center</xsl:attribute>
 				<xsl:attribute name="font-family">SimHei</xsl:attribute>
 			</xsl:if>
@@ -626,7 +608,7 @@
 			
 		</xsl:element>
 		
-		<xsl:if test="$element-name = 'fo:inline' and not(following-sibling::gb:p)">
+		<xsl:if test="$element-name = 'fo:inline' and not(following-sibling::mn:p)">
 			<!-- <fo:block> -->
 				<xsl:value-of select="$linebreak"/>
 			<!-- </fo:block> -->
@@ -637,7 +619,7 @@
 	<!-- ====== -->
 	
 	
-	<xsl:template match="gb:p" name="paragraph">		
+	<xsl:template match="mn:p" name="paragraph">
 		<xsl:variable name="previous-element" select="local-name(preceding-sibling::*[1])"/>
 		<xsl:variable name="element-name">
 			<xsl:choose>				
@@ -649,19 +631,19 @@
 			<xsl:attribute name="text-align">
 				<xsl:choose>
 					<xsl:when test="@align"><xsl:value-of select="@align"/></xsl:when>
-					<xsl:when test="ancestor::gb:td/@align"><xsl:value-of select="ancestor::gb:td/@align"/></xsl:when>
-					<xsl:when test="ancestor::gb:th/@align"><xsl:value-of select="ancestor::gb:th/@align"/></xsl:when>
+					<xsl:when test="ancestor::mn:td/@align"><xsl:value-of select="ancestor::mn:td/@align"/></xsl:when>
+					<xsl:when test="ancestor::mn:th/@align"><xsl:value-of select="ancestor::mn:th/@align"/></xsl:when>
 					<xsl:otherwise>justify</xsl:otherwise>
 				</xsl:choose>
 			</xsl:attribute>
 			<xsl:attribute name="text-indent">
 				<xsl:choose>
-					<xsl:when test="parent::gb:li">0mm</xsl:when>
-					<xsl:when test="parent::gb:dd">0mm</xsl:when>
+					<xsl:when test="parent::mn:li">0mm</xsl:when>
+					<xsl:when test="parent::mn:dd">0mm</xsl:when>
 					<xsl:otherwise>7.4mm</xsl:otherwise>
 				</xsl:choose>
 			</xsl:attribute>
-			<xsl:if test="parent::gb:dd and ancestor::*[local-name()='formula']">
+			<xsl:if test="parent::mn:dd and ancestor::*[local-name()='formula']">
 				<xsl:text>— </xsl:text>
 			</xsl:if>
 			<xsl:apply-templates />
@@ -671,7 +653,7 @@
 		</xsl:if>		
 	</xsl:template>
 	
-	<xsl:template match="gb:li//gb:p//text()">
+	<xsl:template match="mn:li//mn:p//text()">
 		<xsl:choose>
 			<xsl:when test="contains(., '&#x9;')">
 				<fo:inline white-space="pre"><xsl:value-of select="."/></fo:inline>
@@ -684,13 +666,13 @@
 	</xsl:template>
 	
 
-	<xsl:template match="gb:p/gb:fn/gb:p">
+	<xsl:template match="mn:p/mn:fn/mn:p">
 		<xsl:apply-templates />
 	</xsl:template>
 	
 	
 	
-	<xsl:template match="gb:preferred" priority="2">
+	<xsl:template match="mn:preferred" priority="2">
 		
 		<fo:inline font-family="SimHei" font-size="11pt">
 			<xsl:if test="not(preceding-sibling::*[1][local-name() = 'preferred'])">
@@ -705,7 +687,7 @@
 
 	</xsl:template>
 	
-	<xsl:template match="gb:admitted" priority="2">
+	<xsl:template match="mn:admitted" priority="2">
 		
 		<fo:inline font-size="11pt">
 			<xsl:if test="not(preceding-sibling::*[1][local-name() = 'admitted'])">
@@ -721,7 +703,7 @@
 	</xsl:template>
 	
 	
-	<xsl:template match="gb:deprecates" priority="2">		
+	<xsl:template match="mn:deprecates" priority="2">
 		<fo:inline font-size="11pt">
 			<xsl:if test="not(preceding-sibling::*[1][local-name() = 'deprecates'])">
 				<xsl:attribute name="padding-left">7.4mm</xsl:attribute>
@@ -741,7 +723,7 @@
 	
 
 	
-	<xsl:template match="gb:termnote" priority="2">
+	<xsl:template match="mn:termnote" priority="2">
 		<fo:block-container font-size="9pt" margin-left="7.4mm" margin-top="4pt" line-height="125%">
 			<fo:block-container margin-left="0mm">
 				<fo:table table-layout="fixed" width="100%">
@@ -751,7 +733,7 @@
 						<fo:table-row>
 							<fo:table-cell>
 								<fo:block font-family="SimHei">
-									<xsl:apply-templates select="gb:name" />
+									<xsl:apply-templates select="mn:name" />
 								</fo:block>
 							</fo:table-cell>
 							<fo:table-cell>
@@ -786,9 +768,9 @@
 		<fo:static-content flow-name="header">
 			<fo:block-container height="30mm" display-align="after">
 				<fo:block font-family="SimHei" font-size="12pt">
-					<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:docidentifier[@type = 'gb']"/>
+					<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'gb']"/>
 					<xsl:text>—</xsl:text>
-					<xsl:value-of select="/gb:gb-standard/gb:bibdata/gb:copyright/gb:from"/>
+					<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:copyright/mn:from"/>
 				</fo:block>
 			</fo:block-container>
 		</fo:static-content>
