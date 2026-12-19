@@ -25,7 +25,15 @@ jobs:
             autoconf bison patch build-essential rustc libssl-dev libyaml-dev libreadline6-dev \
             libgmp-dev libncurses5-dev libgdbm6 libgdbm-dev libdb-dev libcurl4-gnutls-dev uuid-dev \
             git
-      # software-properties-common 
+      # software-properties-common
+
+      # Debian's rustc (1.85) is too old for the amath/umath crates
+      # (parsanol, plurimath-amath require rustc >= 1.86).
+      - name: Install Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - run: |
           ruby --version
