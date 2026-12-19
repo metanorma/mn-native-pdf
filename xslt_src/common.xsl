@@ -1432,6 +1432,15 @@
 										</xsl:for-each>
 									</rdf:Seq>
 								</xsl:when>
+								<xsl:when test="$namespace = 'ogc'">
+									<rdf:Seq>
+										<xsl:for-each select="mn:contributor[mn:role[not(mn:description)]/@type='author']/mn:organization/mn:name">
+											<rdf:li>
+												<xsl:value-of select="."/>
+											</rdf:li>
+										</xsl:for-each>
+									</rdf:Seq>
+								</xsl:when>
 								<xsl:otherwise>
 									<rdf:Seq>
 										<xsl:for-each select="mn:contributor[mn:role[not(mn:description)]/@type='author']">

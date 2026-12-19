@@ -350,6 +350,21 @@
 								</xsl:call-template>
 							</fo:block>
 							
+							<xsl:variable name="authors">
+								<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type='author']/mn:person/mn:name/mn:completename">
+									<xsl:value-of select="."/>
+									<xsl:if test="position() != last()">, </xsl:if>
+								</xsl:for-each>
+							</xsl:variable>
+							<xsl:if test="normalize-space($authors) != ''">
+								<fo:block margin-top="6pt">
+									<!-- Author: -->
+									<xsl:call-template name="getLocalizedString">
+										<xsl:with-param name="key">author</xsl:with-param>
+									</xsl:call-template><xsl:text>: </xsl:text><xsl:value-of select="$authors"/>
+								</fo:block>
+							</xsl:if>
+							
 							<xsl:variable name="editors">
 								<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type='editor']/mn:person/mn:name/mn:completename">
 									<xsl:value-of select="."/>

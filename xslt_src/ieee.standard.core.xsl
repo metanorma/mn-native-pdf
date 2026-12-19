@@ -3362,7 +3362,7 @@
 			</fo:static-content>
 		
 			<fo:static-content flow-name="right-region" role="artifact">
-				<fo:block-container font-family="Montserrat ExtraBold" font-weight="normal" reference-orientation="90" font-size="45.9pt" text-align="right">
+				<fo:block-container font-family="Montserrat" font-weight="800" reference-orientation="90" font-size="45.9pt" text-align="right">
 					<fo:block margin-right="-4mm" margin-top="0mm">
 						<fo:instream-foreign-object content-width="2.5mm" content-height="11.9mm" scaling="non-uniform"  fox:alt-text="Image Box" fox:placement="Block">
 							<xsl:call-template name="insertImageBoxSVG">
@@ -3553,7 +3553,7 @@
 					</fo:block>
 				</fo:block-container>
 				
-				<fo:block-container font-family="Montserrat ExtraBold" font-weight="normal" reference-orientation="90" font-size="36pt" line-height="0.93" text-align="left" color="white">
+				<fo:block-container font-family="Montserrat" font-weight="800" reference-orientation="90" font-size="36pt" line-height="0.93" text-align="left" color="white">
 					<fo:block margin-left="70mm" margin-top="13mm">INDUSTRY CONNECTIONS REPORT</fo:block>
 				</fo:block-container>
 				
@@ -3663,7 +3663,8 @@
 							<xsl:choose>
 								<xsl:when test="$current_template = 'industry-connection-report'">
 									<xsl:attribute name="font-size">36pt</xsl:attribute>
-									<xsl:attribute name="font-family">Montserrat ExtraBold</xsl:attribute>
+									<xsl:attribute name="font-family">Montserrat</xsl:attribute>
+									<xsl:attribute name="font-weight">800</xsl:attribute>
 									<xsl:attribute name="color">white</xsl:attribute>
 									<xsl:text>INDUSTRY CONNECTIONS REPORT</xsl:text>
 								</xsl:when>
@@ -3761,7 +3762,7 @@
 		
 			<fo:flow flow-name="xsl-region-body" font-family="Calibri">
 			
-				<fo:block font-family="Montserrat ExtraBold" font-size="32pt" font-weight="normal" margin-top="42mm" line-height="0.9">
+				<fo:block font-family="Montserrat" font-size="32pt" font-weight="800" margin-top="42mm" line-height="0.9">
 					<fo:block>RAISING THE</fo:block>
 					<fo:block>WORLD’S</fo:block>
 					<fo:block>STANDARDS</fo:block>
