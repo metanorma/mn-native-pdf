@@ -329,17 +329,16 @@ else
 endif
 
 MN_PROCR ?= iso
-XSLT_PREFIX ?= $(MN_PROCR)
 update-xslts-in-processor:
 	$(eval PROCR_REPO := processor/$(MN_PROCR))
 	[ -d $(PROCR_REPO) ] || git clone https://$${GIT_CREDS}github.com/metanorma/metanorma-$(MN_PROCR) $(PROCR_REPO)
-	rsync xslt/$(XSLT_PREFIX).*.xsl $(PROCR_REPO)/lib/isodoc/$(MN_PROCR)/
+	rsync xslt/$(MN_PROCR).*.xsl $(PROCR_REPO)/lib/isodoc/$(MN_PROCR)/
 	git -C $(PROCR_REPO) add lib/isodoc/$(MN_PROCR)/*.xsl
 	git -C $(PROCR_REPO) commit -m "xslt update based on metanorma/mn-native-pdf@$(shell git rev-parse --short HEAD)" || git -C $(PROCR_REPO) --no-pager show --name-only
 	git -C $(PROCR_REPO) push
 
 update-xslts-in-processor-all:
-	$(MAKE) update-xslts-in-processor MN_PROCR=bipm XSLT_PREFIX="{bipm,jcgm}"
+	$(MAKE) update-xslts-in-processor MN_PROCR=bipm
 	$(MAKE) update-xslts-in-processor MN_PROCR=csa
 	$(MAKE) update-xslts-in-processor MN_PROCR=cc
 	$(MAKE) update-xslts-in-processor MN_PROCR=iec
@@ -348,6 +347,7 @@ update-xslts-in-processor-all:
 	$(MAKE) update-xslts-in-processor MN_PROCR=iso
 	$(MAKE) update-xslts-in-processor MN_PROCR=itu
 	$(MAKE) update-xslts-in-processor MN_PROCR=iec
+	$(MAKE) update-xslts-in-processor MN_PROCR=jcgm
 	$(MAKE) update-xslts-in-processor MN_PROCR=jis
 	$(MAKE) update-xslts-in-processor MN_PROCR=ogc
 	$(MAKE) update-xslts-in-processor MN_PROCR=plateau
